@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "musicdc",
+  "version": "${version}",
+  "name": "MusicDC",
+  "description": "Bridges a Discord music bot into Simple Voice Chat as a broadcast audio channel.",
+  "authors": ["you"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["com.example.musicdc.MusicDCMod"],
+    "voicechat": ["com.example.musicdc.MusicDCPlugin"]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11"
+  },
+  "suggests": {
+    "voicechat": ">=2.5.0"
+  }
+}

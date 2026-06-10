@@ -1,0 +1,73 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories {
+    maven { url 'https://maven.maxhenkel.de/repository/public' }
+    mavenCentral()
+}
+
+// Configuration for libraries to embed into the mod JAR
+configurations {
+    shade
+    implementation.extendsFrom shade
+}
+
+loom {
+    mods {
+        "musicdc" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Simple Voice Chat API — provided at runtime by the SVC mod, compile-only here
+    modCompileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
+
+    // JDA (Discord bot) — embedded into the mod JAR
+    shade("net.dv8tion:JDA:${jda_version}") {
+        exclude group: 'org.slf4j'             // Minecraft supplies SLF4J
+        exclude group: 'com.google.code.findbugs'
+        exclude group: 'com.google.errorprone'
+        // opus-java is kept for Discord voice audio decoding
+    }
+}
+
+jar {
+    from {
+        configurations.shade.resolvedConfiguration.resolvedArtifacts.collect {
+            it.file.isDirectory() ? it.file : zipTree(it.file)
+        }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+processResources {
+    inputs.property "version", project.version
+    filteringCharset "UTF-8"
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 21
+}

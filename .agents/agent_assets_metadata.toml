@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "1sMi4SgD4qWvhhFHvxjrx"
+uri = "file://musicdc-mod.tar.gz"
+type = "unspecified"
+title = "MusicDC Mod — complete Gradle project (tar.gz)"
